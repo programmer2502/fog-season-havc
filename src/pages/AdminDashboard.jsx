@@ -49,8 +49,8 @@ const AdminDashboard = () => {
                                 <button
                                     onClick={() => setActiveTab(tab.id)}
                                     className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all ${activeTab === tab.id
-                                            ? 'bg-primary/10 text-primary font-medium border border-primary/20'
-                                            : 'text-gray-400 hover:bg-white/5 hover:text-white'
+                                        ? 'bg-primary/10 text-primary font-medium border border-primary/20'
+                                        : 'text-gray-400 hover:bg-white/5 hover:text-white'
                                         }`}
                                 >
                                     <tab.icon size={20} />
@@ -92,8 +92,8 @@ const AdminDashboard = () => {
                             key={tab.id}
                             onClick={() => setActiveTab(tab.id)}
                             className={`flex-shrink-0 flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors text-sm ${activeTab === tab.id
-                                    ? 'bg-primary text-black font-medium'
-                                    : 'bg-white/5 text-gray-400'
+                                ? 'bg-primary text-black font-medium'
+                                : 'bg-white/5 text-gray-400'
                                 }`}
                         >
                             <tab.icon size={16} />
@@ -118,7 +118,7 @@ const AdminDashboard = () => {
                         </div>
                     </div>
 
-                    <div className="glass rounded-xl p-6 md:p-8 border border-white/10 shadow-2xl">
+                    <div className="bg-black/60 backdrop-blur-xl rounded-xl p-6 md:p-8 border border-white/10 shadow-2xl">
                         {renderContent()}
                     </div>
                 </div>

@@ -24,7 +24,7 @@ const Navbar = () => {
     }, []);
 
     return (
-        <nav className={`fixed w-full z-50 transition-all duration-300 ${scrolled ? 'glass py-2 shadow-lg' : 'bg-transparent py-4'}`}>
+        <nav className={`fixed w-full z-50 transition-all duration-300 ${scrolled ? 'glass py-2' : 'bg-transparent py-4'}`}>
             <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
                 <a href="#" className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary font-mono">
                     Fog season HVAC
@@ -33,14 +33,14 @@ const Navbar = () => {
                 {/* Desktop Menu */}
                 <div className="hidden md:flex space-x-8">
                     {navLinks.map((link) => (
-                        <a key={link.name} href={link.href} className="text-gray-300 hover:text-primary transition-colors text-sm uppercase tracking-widest font-medium">
+                        <a key={link.name} href={link.href} className="text-gray-600 hover:text-primary transition-colors text-sm uppercase tracking-widest font-medium">
                             {link.name}
                         </a>
                     ))}
                 </div>
 
                 {/* Mobile Toggle */}
-                <button onClick={() => setIsOpen(!isOpen)} className="md:hidden text-white focus:outline-none">
+                <button onClick={() => setIsOpen(!isOpen)} className="md:hidden text-slate-900 focus:outline-none">
                     {isOpen ? <X size={28} /> : <Menu size={28} />}
                 </button>
             </div>
@@ -52,7 +52,7 @@ const Navbar = () => {
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
-                        className="md:hidden glass overflow-hidden border-t border-white/10"
+                        className="md:hidden glass overflow-hidden border-t border-black/5"
                     >
                         <div className="flex flex-col items-center py-8 space-y-6">
                             {navLinks.map((link) => (
@@ -60,7 +60,7 @@ const Navbar = () => {
                                     key={link.name}
                                     href={link.href}
                                     onClick={() => setIsOpen(false)}
-                                    className="text-white text-lg hover:text-primary transition-colors font-medium"
+                                    className="text-slate-900 text-lg hover:text-primary transition-colors font-medium"
                                 >
                                     {link.name}
                                 </a>

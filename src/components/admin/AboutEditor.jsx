@@ -1,14 +1,13 @@
 import React from 'react';
-import { useForm, useFieldArray, Controller } from 'react-hook-form';
-import ReactQuill from 'react-quill';
-import 'react-quill/dist/quill.snow.css';
+import { useForm, useFieldArray } from 'react-hook-form';
 import { useData } from '../../context/DataContext';
-import { Save, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'react-toastify';
+import { compressImage } from '../../utils/imageUtils';
+import { Save, Plus, Trash2, Image as ImageIcon } from 'lucide-react';
 
 const AboutEditor = () => {
     const { data, updateSection } = useData();
-    const { register, control, handleSubmit, watch } = useForm({
+    const { register, control, handleSubmit, watch, setValue } = useForm({
         defaultValues: data.about
     });
 
@@ -16,6 +15,21 @@ const AboutEditor = () => {
         control,
         name: "skills"
     });
+
+    const handleImageUpload = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const toastId = toast.loading("Compressing & Uploading...");
+        try {
+            const compressed = await compressImage(file);
+            setValue("image", compressed, { shouldDirty: true });
+            toast.update(toastId, { render: "Image uploaded successfully!", type: "success", isLoading: false, autoClose: 2000 });
+        } catch (error) {
+            console.error(error);
+            toast.update(toastId, { render: "Failed to process image", type: "error", isLoading: false, autoClose: 3000 });
+        }
+    };
 
     const onSubmit = (formData) => {
         updateSection('about', formData);
@@ -26,8 +40,37 @@ const AboutEditor = () => {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
             <div className="grid md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-400">Profile Image URL</label>
-                    <input {...register("image")} className="w-full bg-black/40 border border-white/10 rounded-lg p-3 text-white focus:border-primary focus:outline-none" />
+                    <label className="text-sm font-medium text-gray-400">Profile Image</label>
+                    <input {...register("image")} className="hidden" />
+                    <div className="flex gap-4 items-start">
+                        {watch("image") ? (
+                            <div className="relative group w-32 h-32 rounded-lg overflow-hidden border border-white/20 bg-black/50">
+                                <img src={watch("image")} alt="Profile" className="w-full h-full object-cover" />
+                                <button
+                                    type="button"
+                                    onClick={() => setValue("image", "", { shouldDirty: true })}
+                                    className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-red-500 transition-opacity"
+                                >
+                                    <Trash2 size={24} />
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="w-32 h-32 rounded-lg border border-dashed border-white/20 flex flex-col items-center justify-center bg-white/5 text-gray-500">
+                                <ImageIcon size={24} />
+                                <span className="text-xs mt-2">No Image</span>
+                            </div>
+                        )}
+                        <label className="cursor-pointer px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-sm text-white transition-colors flex items-center gap-2">
+                            <Plus size={16} />
+                            <span>Upload Image</span>
+                            <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={handleImageUpload}
+                            />
+                        </label>
+                    </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
@@ -43,12 +86,12 @@ const AboutEditor = () => {
 
             <div className="space-y-2">
                 <label className="text-sm font-medium text-gray-400">Biography</label>
-                <div className="bg-white rounded-lg overflow-hidden text-black editor-container">
-                    <Controller
-                        name="bio"
-                        control={control}
-                        render={({ field }) => <ReactQuill theme="snow" {...field} />}
-                    />
+                <div className="bg-black/40 rounded-lg overflow-hidden border border-white/10">
+                    <textarea
+                        {...register("bio")}
+                        rows="6"
+                        className="w-full bg-transparent p-3 text-white focus:outline-none resize-y"
+                    ></textarea>
                 </div>
             </div>
 

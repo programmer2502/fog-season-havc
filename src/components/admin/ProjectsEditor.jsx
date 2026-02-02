@@ -1,15 +1,35 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { useData } from '../../context/DataContext';
 import { Save, Plus, Trash2, GripVertical, Image as ImageIcon } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 
+import { compressImage } from '../../utils/imageUtils';
+
 const ProjectsEditor = () => {
     const { data, updateSection } = useData();
-    const { register, control, handleSubmit, move } = useForm({
-        defaultValues: { projects: data.projects }
+
+    // Prepare default values: ensure 'gallery' (string) exists for the textarea
+    const preparedProjects = data.projects ? data.projects.map(p => ({
+        ...p,
+        gallery: p.images ? p.images.join('\n') : (p.image || '')
+    })) : [];
+
+    const { register, control, handleSubmit, reset, setValue, watch } = useForm({
+        defaultValues: { projects: preparedProjects }
     });
+
+    // Reset form when data changes (e.g. initial load)
+    useEffect(() => {
+        if (data.projects) {
+            const formatted = data.projects.map(p => ({
+                ...p,
+                gallery: p.images ? p.images.join('\n') : (p.image || '')
+            }));
+            reset({ projects: formatted });
+        }
+    }, [data.projects, reset]);
 
     const { fields, append, remove, move: moveField } = useFieldArray({
         control,
@@ -21,14 +41,55 @@ const ProjectsEditor = () => {
         moveField(result.source.index, result.destination.index);
     };
 
+    const handleImageUpload = async (e, index) => {
+        const files = Array.from(e.target.files);
+        if (files.length === 0) return;
+
+        const toastId = toast.loading("Compressing & Uploading...");
+
+        try {
+            const compressedImages = await Promise.all(files.map(file => compressImage(file)));
+
+            // Get current gallery value
+            const currentGallery = watch(`projects.${index}.gallery`) || '';
+            const currentImages = currentGallery.split('\n').filter(Boolean);
+
+            // Append new images
+            const newImages = [...currentImages, ...compressedImages];
+
+            setValue(`projects.${index}.gallery`, newImages.join('\n'), { shouldDirty: true });
+
+            toast.update(toastId, { render: "Images added successfully!", type: "success", isLoading: false, autoClose: 2000 });
+
+        } catch (error) {
+            console.error(error);
+            toast.update(toastId, { render: "Failed to process images", type: "error", isLoading: false, autoClose: 3000 });
+        }
+    };
+
     const onSubmit = (formData) => {
         // Convert tags from string to array if needed
+        // Convert gallery string to images array
         const processedProjects = formData.projects.map(p => {
             let tags = p.tags;
             if (typeof tags === 'string') {
                 tags = tags.split(',').map(t => t.trim()).filter(Boolean);
             }
-            return { ...p, tags };
+
+            // Process images
+            const images = p.gallery
+                ? p.gallery.split('\n').map(url => url.trim()).filter(Boolean)
+                : [p.image];
+
+            // Ensure main image is updated to the first one in the list
+            const mainImage = images.length > 0 ? images[0] : p.image;
+
+            return {
+                ...p,
+                tags,
+                images,
+                image: mainImage
+            };
         });
 
         updateSection('projects', processedProjects);
@@ -46,6 +107,7 @@ const ProjectsEditor = () => {
                         title: "New Project",
                         description: "Description",
                         image: "https://images.unsplash.com/photo-1557821552-17105176677c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+                        gallery: "https://images.unsplash.com/photo-1557821552-17105176677c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
                         tags: ["React", "CSS"],
                         github: "#",
                         demo: "#",
@@ -87,13 +149,41 @@ const ProjectsEditor = () => {
                                                 </div>
 
                                                 <div className="space-y-2">
-                                                    <label className="text-xs text-gray-400">Image URL</label>
-                                                    <div className="flex gap-2">
-                                                        <input {...register(`projects.${index}.image`)} className="w-full bg-black/40 border border-white/10 rounded p-2 text-white" placeholder="https://..." />
-                                                        <div className="w-10 h-10 rounded overflow-hidden bg-black/50 border border-white/10 flex-shrink-0 flex items-center justify-center">
-                                                            <ImageIcon size={16} className="text-gray-500" />
-                                                        </div>
+                                                    <label className="text-xs text-gray-400">Project Images</label>
+                                                    <textarea {...register(`projects.${index}.gallery`)} className="hidden" />
+
+                                                    <div className="flex flex-wrap gap-3">
+                                                        {(watch(`projects.${index}.gallery`) || "").split('\n').filter(Boolean).map((img, imgIdx) => (
+                                                            <div key={imgIdx} className="relative group w-20 h-20 rounded-lg overflow-hidden border border-white/20 bg-black/50">
+                                                                <img src={img} alt="" className="w-full h-full object-cover" />
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        const current = watch(`projects.${index}.gallery`).split('\n').filter(Boolean);
+                                                                        const updated = current.filter((_, i) => i !== imgIdx).join('\n');
+                                                                        setValue(`projects.${index}.gallery`, updated, { shouldDirty: true });
+                                                                    }}
+                                                                    className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-red-500 transition-opacity"
+                                                                >
+                                                                    <Trash2 size={16} />
+                                                                </button>
+                                                                {imgIdx === 0 && <div className="absolute top-0 left-0 bg-primary/90 text-[9px] text-white px-1.5 py-0.5 font-bold rounded-br">COVER</div>}
+                                                            </div>
+                                                        ))}
+
+                                                        <label className="w-20 h-20 rounded-lg border border-dashed border-white/20 flex flex-col items-center justify-center cursor-pointer hover:bg-white/5 hover:border-primary/50 transition-all text-gray-500 hover:text-primary group">
+                                                            <Plus size={20} className="group-hover:scale-110 transition-transform" />
+                                                            <span className="text-[9px] mt-1 font-medium">Add</span>
+                                                            <input
+                                                                type="file"
+                                                                multiple
+                                                                accept="image/*"
+                                                                className="hidden"
+                                                                onChange={(e) => handleImageUpload(e, index)}
+                                                            />
+                                                        </label>
                                                     </div>
+                                                    <p className="text-[10px] text-gray-500">First image is the cover. Dragging not supported for reorder yet (delete and re-add to reorder).</p>
                                                 </div>
 
                                                 <div className="space-y-2">

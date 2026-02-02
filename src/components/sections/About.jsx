@@ -7,7 +7,7 @@ const About = () => {
     const { about } = data;
 
     return (
-        <section id="about" className="py-24 bg-dark relative overflow-hidden">
+        <section id="about" className="py-24 bg-slate-50 relative overflow-hidden">
             <div className="max-w-7xl mx-auto px-6">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -15,7 +15,7 @@ const About = () => {
                     viewport={{ once: true }}
                     className="text-center mb-16"
                 >
-                    <h2 className="text-3xl md:text-5xl font-bold mb-4">About Us</h2>
+                    <h2 className="text-3xl md:text-5xl font-bold mb-4 text-slate-900">About Us</h2>
                     <div className="w-20 h-1 bg-gradient-to-r from-primary to-secondary mx-auto rounded-full"></div>
                 </motion.div>
 
@@ -44,34 +44,34 @@ const About = () => {
                         viewport={{ once: true }}
                         transition={{ duration: 0.6 }}
                     >
-                        <h3 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-500 mb-6">
+                        <h3 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-gray-500 mb-6">
                             Delivering world-class engineering solutions.
                         </h3>
                         <div
-                            className="text-gray-300 text-lg leading-relaxed mb-8 prose prose-invert"
+                            className="text-gray-600 text-lg leading-relaxed mb-8 prose prose-slate"
                             dangerouslySetInnerHTML={{ __html: about.bio }}
                         />
 
                         <div className="grid grid-cols-2 gap-6 mb-10">
-                            <div className="glass p-6 rounded-xl text-center border-t-2 border-primary hover:bg-white/5 transition-colors">
-                                <span className="block text-4xl font-bold text-white mb-2">{about.experienceYears}+</span>
+                            <div className="glass p-6 rounded-xl text-center border-t-2 border-primary hover:bg-blue-50/50 transition-colors">
+                                <span className="block text-4xl font-bold text-slate-900 mb-2">{about.experienceYears}+</span>
                                 <span className="text-sm text-primary uppercase tracking-widest font-semibold">Years Exp.</span>
                             </div>
-                            <div className="glass p-6 rounded-xl text-center border-t-2 border-secondary hover:bg-white/5 transition-colors">
-                                <span className="block text-4xl font-bold text-white mb-2">{about.projectsCompleted}+</span>
+                            <div className="glass p-6 rounded-xl text-center border-t-2 border-secondary hover:bg-purple-50/50 transition-colors">
+                                <span className="block text-4xl font-bold text-slate-900 mb-2">{about.projectsCompleted}+</span>
                                 <span className="text-sm text-secondary uppercase tracking-widest font-semibold">Projects</span>
                             </div>
                         </div>
 
                         <div className="space-y-6">
-                            <h4 className="text-xl font-semibold text-white">Technical Proficiency</h4>
+                            <h4 className="text-xl font-semibold text-slate-900">Technical Proficiency</h4>
                             {about.skills && about.skills.map((skill, index) => (
                                 <div key={index} className="space-y-2">
                                     <div className="flex justify-between text-sm font-medium">
-                                        <span className="text-gray-300">{skill.name}</span>
+                                        <span className="text-gray-600">{skill.name}</span>
                                         <span className="text-primary">{skill.level}%</span>
                                     </div>
-                                    <div className="h-2 bg-gray-800 rounded-full overflow-hidden">
+                                    <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
                                         <motion.div
                                             initial={{ width: 0 }}
                                             whileInView={{ width: `${skill.level}%` }}

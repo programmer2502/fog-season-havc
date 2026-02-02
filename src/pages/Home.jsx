@@ -10,7 +10,7 @@ import Contact from '../components/sections/Contact';
 
 const Home = () => {
     return (
-        <div className="bg-dark min-h-screen text-white overflow-hidden selection:bg-primary selection:text-white">
+        <div className="bg-slate-50 min-h-screen text-slate-900 overflow-hidden selection:bg-primary selection:text-white">
             <Navbar />
             <main>
                 <Hero />

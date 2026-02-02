@@ -7,7 +7,7 @@ export const useData = () => useContext(DataContext);
 
 export const DataProvider = ({ children }) => {
     const [data, setData] = useState(() => {
-        const saved = localStorage.getItem('portfolioData_v2');
+        const saved = localStorage.getItem('portfolioData_v11');
         // Deep merge could be better but for now simple replacement or init
         return saved ? JSON.parse(saved) : initialData;
     });
@@ -15,7 +15,7 @@ export const DataProvider = ({ children }) => {
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        localStorage.setItem('portfolioData_v2', JSON.stringify(data));
+        localStorage.setItem('portfolioData_v11', JSON.stringify(data));
     }, [data]);
 
     const updateSection = (section, content) => {

@@ -27,7 +27,7 @@ const Login = () => {
             <div className="absolute top-20 left-20 w-72 h-72 bg-primary/20 rounded-full blur-[100px] pointer-events-none"></div>
             <div className="absolute bottom-20 right-20 w-72 h-72 bg-secondary/20 rounded-full blur-[100px] pointer-events-none"></div>
 
-            <div className="w-full max-w-md glass p-10 rounded-2xl border border-white/10 relative z-10">
+            <div className="w-full max-w-md bg-black/60 backdrop-blur-xl p-10 rounded-2xl border border-white/10 relative z-10">
                 <div className="text-center mb-10">
                     <h1 className="text-3xl font-bold text-white mb-2">Admin Login</h1>
                     <p className="text-gray-400">Enter your credentials to access the dashboard</p>
